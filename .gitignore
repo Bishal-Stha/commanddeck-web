@@ -8,3 +8,8 @@ __pycache__/
 *.sqlite
 .venv/
 .env
+.agent-context.md
+CONTEXT.md
+PLAN.md
+CONTRACTS.md
+VERIFICATION.md
