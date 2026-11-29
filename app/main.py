@@ -9,6 +9,7 @@ from datetime import datetime
 
 from app.database import get_db, init_db
 from app.scheduler import repack_schedule_blocks
+from app.telemetry_source import get_real_telemetry
 
 app = FastAPI(title="CommandDeck API")
 
@@ -79,17 +80,14 @@ def get_ops_telemetry(db: sqlite3.Connection = Depends(get_db)):
     except Exception:
         omniroute_status = False
 
-    subagent_events = [
-        {"timestamp": datetime.now().isoformat(), "event": "Scheduler repacked blocks successfully"},
-        {"timestamp": datetime.now().isoformat(), "event": "WAL mode active on SQLite"}
-    ]
+    real_data = get_real_telemetry()
 
     return {
         "ram_percent": float(ram),
         "disk_percent": float(disk),
         "omniroute_status": omniroute_status,
-        "subagent_events_tail": subagent_events,
-        "projects": ["Aftermath Docs", "Observer Central", "@the12thrhino"]
+        "subagent_events_tail": real_data["subagent_events_tail"],
+        "projects": real_data["projects"]
     }
 
 

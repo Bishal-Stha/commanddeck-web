@@ -196,50 +196,60 @@ function openStudyModal() { document.getElementById('study-modal').classList.rem
 function openScheduleModal() { document.getElementById('schedule-modal').classList.remove('hidden'); document.getElementById('schedule-modal').classList.add('flex'); }
 function closeModals() { document.querySelectorAll('.fixed').forEach(el => { el.classList.add('hidden'); el.classList.remove('flex'); }); }
 
-async function saveContentItem() {
+function saveContentItem() {
     const title = document.getElementById('c-title').value;
     const channel = document.getElementById('c-channel').value;
     const stage = document.getElementById('c-stage').value;
     const notes = document.getElementById('c-notes').value;
     if (!title) return alert('Title required');
-    await fetch('/api/content', {
+    fetch('/api/content', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({title, channel, stage, notes})
+    }).then(() => {
+        document.getElementById('c-title').value = '';
+        document.getElementById('c-notes').value = '';
+        closeModals();
+        loadKanban();
     });
-    closeModals();
-    loadKanban();
 }
 
-async function saveStudyItem() {
+function saveStudyItem() {
     const subject = document.getElementById('s-subject').value;
     const topic = document.getElementById('s-topic').value;
     const status = document.getElementById('s-status').value;
     const progress_pct = parseInt(document.getElementById('s-progress').value) || 0;
     if (!topic) return alert('Topic required');
-    await fetch('/api/study', {
+    fetch('/api/study', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({subject, topic, status, progress_pct})
+    }).then(() => {
+        document.getElementById('s-topic').value = '';
+        document.getElementById('s-progress').value = '0';
+        closeModals();
+        loadStudy();
     });
-    closeModals();
-    loadStudy();
 }
 
-async function saveScheduleBlock() {
+function saveScheduleBlock() {
     const title = document.getElementById('sch-title').value;
     const start_time = document.getElementById('sch-start').value;
     const end_time = document.getElementById('sch-end').value;
     const category = document.getElementById('sch-cat').value;
     const is_locked = document.getElementById('sch-locked').checked;
     if (!title || !start_time || !end_time) return alert('Fill all fields');
-    await fetch('/api/schedule', {
+    fetch('/api/schedule', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({title, start_time, end_time, category, is_locked, day_date: new Date().toISOString().split('T')[0]})
+    }).then(() => {
+        document.getElementById('sch-title').value = '';
+        document.getElementById('sch-start').value = '';
+        document.getElementById('sch-end').value = '';
+        closeModals();
+        loadSchedule();
     });
-    closeModals();
-    loadSchedule();
 }
 
 // Initial load
