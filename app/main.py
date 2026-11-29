@@ -36,7 +36,7 @@ class ContentItemResponse(ContentItemCreate):
     updated_at: str
 
 class StudyItemCreate(BaseModel):
-    subject: str # Cryptography / 5th-sem, MLOps Engineering
+    subject: str # Cryptography, Sociology, DAA, SAD, Web Technology, Simulation, MLOps Engineering
     topic: str
     status: str # todo, in_progress, completed
     progress_pct: int

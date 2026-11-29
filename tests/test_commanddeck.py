@@ -56,7 +56,7 @@ def test_content_lifecycle():
 
 def test_study_lifecycle():
     payload = {
-        "subject": "Cryptography / 5th-sem",
+        "subject": "Cryptography",
         "topic": "AES-GCM Authenticated Encryption",
         "status": "todo",
         "progress_pct": 25
@@ -72,7 +72,7 @@ def test_study_lifecycle():
     assert any(s["id"] == item_id for s in res.json())
 
     patch_payload = {
-        "subject": "Cryptography / 5th-sem",
+        "subject": "Cryptography",
         "topic": "AES-GCM Authenticated Encryption",
         "status": "in_progress",
         "progress_pct": 50
