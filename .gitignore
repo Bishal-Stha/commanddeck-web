@@ -1,0 +1,10 @@
+.agent-context.md
+CONTEXT.md
+PLAN.md
+CONTRACTS.md
+VERIFICATION.md
+__pycache__/
+*.pyc
+*.sqlite
+.venv/
+.env

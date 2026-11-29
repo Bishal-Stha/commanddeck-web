@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CommandDeck Web — Mission Control</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #09090B; color: #FAFAFA; font-family: system-ui, -apple-system, sans-serif; }
+        .glass { background: rgba(24, 24, 27, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Top Nav -->
+    <header class="glass border-b border-zinc-800 sticky top-0 z-50 px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="w-3 h-3 bg-emerald-500 rounded-full animate-pulse"></div>
+            <h1 class="font-bold text-lg tracking-tight text-zinc-100">CommandDeck <span class="text-zinc-500 font-normal">v1.0</span></h1>
+        </div>
+        <nav class="flex space-x-1 bg-zinc-900/80 p-1 rounded-xl border border-zinc-800">
+            <button onclick="switchTab('telemetry')" id="btn-telemetry" class="px-4 py-2 text-sm font-medium rounded-lg bg-zinc-800 text-zinc-100 transition">Telemetry</button>
+            <button onclick="switchTab('kanban')" id="btn-kanban" class="px-4 py-2 text-sm font-medium rounded-lg text-zinc-400 hover:text-zinc-200 transition">Muse Kanban</button>
+            <button onclick="switchTab('study')" id="btn-study" class="px-4 py-2 text-sm font-medium rounded-lg text-zinc-400 hover:text-zinc-200 transition">Study & MLOps</button>
+            <button onclick="switchTab('schedule')" id="btn-schedule" class="px-4 py-2 text-sm font-medium rounded-lg text-zinc-400 hover:text-zinc-200 transition">Schedule</button>
+        </nav>
+        <div class="flex items-center space-x-3 text-xs text-zinc-400">
+            <span>EC2: 3.107.102.28</span>
+            <span class="px-2 py-1 bg-zinc-800 rounded border border-zinc-700">t3.small</span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-6">
+        <!-- Telemetry Tab -->
+        <section id="tab-telemetry" class="tab-content active space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="glass p-5 rounded-2xl">
+                    <div class="text-zinc-400 text-xs font-medium uppercase tracking-wider">RAM Usage</div>
+                    <div id="stat-ram" class="text-3xl font-bold mt-2 text-zinc-100">--%</div>
+                </div>
+                <div class="glass p-5 rounded-2xl">
+                    <div class="text-zinc-400 text-xs font-medium uppercase tracking-wider">Disk Usage</div>
+                    <div id="stat-disk" class="text-3xl font-bold mt-2 text-zinc-100">--%</div>
+                </div>
+                <div class="glass p-5 rounded-2xl">
+                    <div class="text-zinc-400 text-xs font-medium uppercase tracking-wider">OmniRoute (20128)</div>
+                    <div id="stat-omniroute" class="text-3xl font-bold mt-2 text-emerald-400">Checking...</div>
+                </div>
+                <div class="glass p-5 rounded-2xl">
+                    <div class="text-zinc-400 text-xs font-medium uppercase tracking-wider">Active Repos</div>
+                    <div id="stat-repos" class="text-3xl font-bold mt-2 text-zinc-100">--</div>
+                </div>
+            </div>
+            <div class="glass p-6 rounded-2xl">
+                <h3 class="text-lg font-semibold mb-4 text-zinc-200">Subagent Event Log Tail</h3>
+                <div id="telemetry-logs" class="bg-zinc-950 p-4 rounded-xl font-mono text-xs text-zinc-400 h-80 overflow-y-auto space-y-1">
+                    Loading telemetry logs...
+                </div>
+            </div>
+        </section>
+
+        <!-- Kanban Tab -->
+        <section id="tab-kanban" class="tab-content space-y-6">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold">Muse Content Channels</h2>
+                <button onclick="openContentModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-medium transition">
+                    <i class="fa-solid fa-plus mr-2"></i>New Content Item
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4" id="kanban-board">
+                <!-- Columns populated dynamically -->
+            </div>
+        </section>
+
+        <!-- Study Tab -->
+        <section id="tab-study" class="tab-content space-y-6">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold">BSc. CSIT 5th-Sem & MLOps Study Tracker</h2>
+                <button onclick="openStudyModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-medium transition">
+                    <i class="fa-solid fa-plus mr-2"></i>Add Study Topic
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="study-list">
+                <!-- Study items populated dynamically -->
+            </div>
+        </section>
+
+        <!-- Schedule Tab -->
+        <section id="tab-schedule" class="tab-content space-y-6">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold">Adaptive Daily Time-Blocker</h2>
+                <div class="space-x-3">
+                    <button onclick="repackSchedule()" class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-sm font-medium transition">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Repack Schedule
+                    </button>
+                    <button onclick="openScheduleModal()" class="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl text-sm font-medium transition">
+                        <i class="fa-solid fa-plus mr-2"></i>Add Block
+                    </button>
+                </div>
+            </div>
+            <div class="glass p-6 rounded-2xl space-y-3" id="schedule-container">
+                <!-- Schedule blocks populated dynamically -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <div id="content-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50">
+        <div class="glass p-6 rounded-2xl w-full max-w-md space-y-4">
+            <h3 class="text-lg font-bold">New Content Item</h3>
+            <input id="c-title" type="text" placeholder="Title" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-sm text-zinc-100">
+            <select id="c-channel" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-sm text-zinc-100">
+                <option value="Aftermath Docs">Aftermath Docs</option>
+                <option value="Observer Central">Observer Central</option>
+                <option value="@the12thrhino">@the12thrhino</option>
+            </select>
+            <select id="c-stage" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-sm text-zinc-100">
+                <option value="idea">Idea</option>
+                <option value="scripting">Scripting</option>
+                <option value="production">Production</option>
+                <option value="scheduled">Scheduled</option>
+                <option value="published">Published</option>
+            </select>
+            <textarea id="c-notes" placeholder="Notes / Hook / Link" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-sm text-zinc-100 h-24"></textarea>
+            <div class="flex justify-end space-x-3">
+                <button onclick="closeModals()" class="px-4 py-2 bg-zinc-800 text-zinc-300 rounded-xl text-sm">Cancel</button>
+                <button onclick="saveContentItem()" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="study-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50">
+        <div class="glass p-6 rounded-2xl w-full max-w-md space-y-4">
+            <h3 class="text-lg font-bold">Add Study Topic</h3>
+            <select id="s-subject" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-sm text-zinc-100">
+                <option value="Cryptography (5th-Sem)">Cryptography (5th-Sem)</option>
+                <option value="MLOps Engineering">MLOps Engineering</option>
+            </select>
+            <input id="s-topic" type="text" placeholder="Topic name (e.g. RSA Lab, FastAPI MLOps)" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-sm text-zinc-100">
+            <select id="s-status" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-sm text-zinc-100">
+                <option value="todo">To Do</option>
+                <option value="in_progress">In Progress</option>
+                <option value="completed">Completed</option>
+            </select>
+            <input id="s-progress" type="number" min="0" max="100" value="0" placeholder="Progress %" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-sm text-zinc-100">
+            <div class="flex justify-end space-x-3">
+                <button onclick="closeModals()" class="px-4 py-2 bg-zinc-800 text-zinc-300 rounded-xl text-sm">Cancel</button>
+                <button onclick="saveStudyItem()" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="schedule-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50">
+        <div class="glass p-6 rounded-2xl w-full max-w-md space-y-4">
+            <h3 class="text-lg font-bold">Add Schedule Block</h3>
+            <input id="sch-title" type="text" placeholder="Block Title (e.g. 04:30 AM Morning Run)" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-sm text-zinc-100">
+            <div class="flex space-x-2">
+                <input id="sch-start" type="text" placeholder="04:30" class="w-1/2 bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-sm text-zinc-100">
+                <input id="sch-end" type="text" placeholder="06:00" class="w-1/2 bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-sm text-zinc-100">
+            </div>
+            <select id="sch-cat" class="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-sm text-zinc-100">
+                <option value="Anchor">Anchor (Fixed)</option>
+                <option value="Engineering">Engineering</option>
+                <option value="Content">Content</option>
+                <option value="Study">Study</option>
+            </select>
+            <label class="flex items-center space-x-2 text-sm text-zinc-300">
+                <input id="sch-locked" type="checkbox" class="rounded bg-zinc-900 border-zinc-800">
+                <span>Lock Block (Prevent Repacking)</span>
+            </label>
+            <div class="flex justify-end space-x-3">
+                <button onclick="closeModals()" class="px-4 py-2 bg-zinc-800 text-zinc-300 rounded-xl text-sm">Cancel</button>
+                <button onclick="saveScheduleBlock()" class="px-4 py-2 bg-purple-600 text-white rounded-xl text-sm">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
